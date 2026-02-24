@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST Invoice Pro v3.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary: #0f172a;
+  --primary-light: #1e293b;
+  --accent: #3b82f6;
+  --accent-dark: #2563eb;
+  --accent2: #10b981;
+  --gold: #f59e0b;
+  --danger: #ef4444;
+  --warning: #f97316;
+  --purple: #8b5cf6;
+  --teal: #14b8a6;
+  --bg: #f8fafc;
+  --bg2: #f1f5f9;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text2: #64748b;
+  --text3: #94a3b8;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --sidebar-w: 240px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ===== AUTH PAGES ===== */
+.auth-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f4c75 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-card {
+  background: white; border-radius: 20px; padding: 48px 40px;
+  width: 420px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+}
+.auth-logo { text-align: center; margin-bottom: 32px; }
+.auth-logo .logo-icon { font-size: 48px; color: var(--accent); margin-bottom: 12px; }
+.auth-logo h1 { font-size: 24px; font-weight: 800; color: var(--primary); }
+.auth-logo p { color: var(--text2); font-size: 13px; margin-top: 4px; }
+.auth-form .form-group { margin-bottom: 20px; }
+.auth-form label { display: block; font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 6px; }
+.auth-form input {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px; transition: all .2s;
+  font-family: inherit;
+}
+.auth-form input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.btn-auth {
+  width: 100%; padding: 14px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+  color: white; border: none; border-radius: var(--radius-sm); font-size: 15px;
+  font-weight: 700; cursor: pointer; transition: all .2s; font-family: inherit;
+}
+.btn-auth:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37,99,235,0.4); }
+.auth-hint { margin-top: 20px; padding: 14px; background: #f0f9ff; border-radius: var(--radius-sm); font-size: 12px; color: var(--text2); }
+
+/* ===== SETTINGS SETUP PAGE ===== */
+.setup-banner {
+  background: linear-gradient(135deg, #1e40af, #3b82f6);
+  color: white; padding: 20px 24px; border-radius: var(--radius);
+  margin-bottom: 24px; display: flex; align-items: center; gap: 16px;
+}
+.setup-banner i { font-size: 28px; opacity: 0.9; }
+
+/* ===== APP LAYOUT ===== */
+.app-wrapper { display: flex; min-height: 100vh; }
+.app-wrapper.hidden { display: none; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar-w); background: var(--primary); position: fixed;
+  top: 0; left: 0; bottom: 0; overflow-y: auto; z-index: 100;
+  display: flex; flex-direction: column;
+}
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo { display: flex; align-items: center; gap: 10px; }
+.sidebar-logo .logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; }
+.sidebar-logo span { color: white; font-size: 15px; font-weight: 700; }
+.sidebar-logo small { display: block; color: rgba(255,255,255,0.4); font-size: 10px; font-weight: 400; }
+
+.sidebar-user {
+  margin: 12px 16px; padding: 12px 14px;
+  background: rgba(255,255,255,0.06); border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-avatar {
+  width: 32px; height: 32px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: white;
+}
+.user-info .name { color: white; font-size: 13px; font-weight: 600; }
+.user-info .role { color: rgba(255,255,255,0.45); font-size: 11px; }
+
+.sidebar-nav { flex: 1; padding: 8px 12px; }
+.nav-group-label {
+  color: rgba(255,255,255,0.35); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 12px 8px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.65); cursor: pointer; margin-bottom: 2px;
+  transition: all .15s; font-size: 13px; font-weight: 500;
+  text-decoration: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-item.active { background: var(--accent); color: white; }
+.nav-item i { width: 18px; font-size: 14px; }
+.nav-badge {
+  margin-left: auto; background: var(--danger); color: white;
+  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px;
+}
+.sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+.btn-logout {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 10px 12px; background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.6); border: none; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 13px; transition: all .15s; font-family: inherit;
+}
+.btn-logout:hover { background: rgba(239,68,68,0.2); color: #ef4444; }
+
+/* ===== MAIN CONTENT ===== */
+.main-content { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+.topbar {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 0 24px; height: 60px; display: flex; align-items: center;
+  justify-content: space-between; position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-size: 18px; font-weight: 700; color: var(--primary); }
+.topbar-subtitle { font-size: 12px; color: var(--text2); }
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 24px; }
+.page.active { display: block; }
+
+/* ===== DASHBOARD ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px;
+}
+.stat-icon {
+  width: 48px; height: 48px; border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  flex-shrink: 0;
+}
+.stat-icon.blue { background: #eff6ff; color: var(--accent); }
+.stat-icon.green { background: #f0fdf4; color: var(--accent2); }
+.stat-icon.gold { background: #fffbeb; color: var(--gold); }
+.stat-icon.purple { background: #f5f3ff; color: var(--purple); }
+.stat-icon.red { background: #fef2f2; color: var(--danger); }
+.stat-icon.teal { background: #f0fdfa; color: var(--teal); }
+.stat-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.stat-change { font-size: 11px; color: var(--accent2); margin-top: 4px; }
+
+/* ===== CARDS ===== */
+.card { background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); margin-bottom: 20px; overflow: hidden; }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+.card-body { padding: 20px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; transition: all .15s; font-family: inherit;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-success { background: var(--accent2); color: white; }
+.btn-success:hover { background: #059669; }
+.btn-warning { background: var(--gold); color: white; }
+.btn-warning:hover { background: #d97706; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-purple { background: var(--purple); color: white; }
+.btn-purple:hover { background: #7c3aed; }
+.btn-teal { background: var(--teal); color: white; }
+.btn-teal:hover { background: #0d9488; }
+.btn-outline {
+  background: transparent; color: var(--text2);
+  border: 1.5px solid var(--border);
+}
+.btn-outline:hover { background: var(--bg2); border-color: var(--text2); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-lg { padding: 12px 24px; font-size: 15px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ===== FORMS ===== */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.form-group { margin-bottom: 0; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-control {
+  width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 13px; background: white;
+  transition: all .15s; font-family: inherit; color: var(--text);
+}
+.form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+select.form-control { cursor: pointer; }
+textarea.form-control { resize: vertical; min-height: 80px; }
+.form-control.small { padding: 6px 10px; font-size: 12px; }
+
+/* ===== TABLES ===== */
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--bg2); padding: 10px 12px; text-align: left;
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafbff; }
+.table-actions { display: flex; gap: 6px; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text3); }
+.empty-state i { font-size: 40px; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 14px; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-purple { background: #f3e8ff; color: #6b21a8; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none; transition: all .2s;
+}
+.modal-overlay.active { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: white; border-radius: 14px; width: 100%; max-width: 700px;
+  max-height: 90vh; overflow-y: auto; transform: translateY(20px);
+  transition: transform .2s; box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+}
+.modal-overlay.active .modal-box { transform: translateY(0); }
+.modal-box.modal-xl { max-width: 960px; }
+.modal-box.modal-sm { max-width: 480px; }
+.modal-header {
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: white; z-index: 1;
+}
+.modal-title { font-size: 17px; font-weight: 700; color: var(--primary); }
+.modal-close { background: none; border: none; font-size: 20px; color: var(--text2); cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+.modal-close:hover { background: var(--bg2); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ===== TABS ===== */
+.tab-nav { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab-btn {
+  padding: 10px 16px; background: none; border: none; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--text2);
+  border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all .15s; font-family: inherit;
+}
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn:hover:not(.active) { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ===== FILTERS BAR ===== */
+.filters-bar {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 14px 16px; background: var(--bg2);
+  border-radius: var(--radius); border: 1px solid var(--border);
+}
+.filter-input { min-width: 160px; }
+
+/* ===== INVOICE FORM ===== */
+.items-table-wrap { overflow-x: auto; }
+.items-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+.items-table th { background: var(--primary); color: white; padding: 8px 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.items-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.items-table tbody tr:hover { background: #f8fafc; }
+.item-input { width: 100%; padding: 6px 8px; border: 1.5px solid transparent; border-radius: 4px; font-size: 12px; font-family: inherit; background: transparent; }
+.item-input:focus { outline: none; border-color: var(--accent); background: white; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+.item-total { font-weight: 700; color: var(--primary); font-size: 13px; }
+.btn-remove-item { background: var(--danger); color: white; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+
+/* ===== INVOICE TOTALS ===== */
+.invoice-totals { max-width: 340px; margin-left: auto; }
+.total-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.total-row.grand { font-size: 16px; font-weight: 800; color: var(--primary); border-bottom: none; padding-top: 12px; }
+
+/* ===== INVOICE PREVIEW (PDF) ===== */
+.invoice-preview-wrap {
+  background: white; max-width: 794px; margin: 0 auto;
+  font-family: 'Inter', Arial, sans-serif;
+}
+/* Professional Invoice Styles for PDF */
+.inv-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #1e40af 100%);
+  color: white; padding: 0;
+  display: flex; overflow: hidden; min-height: 120px;
+}
+.inv-header-left { flex: 1; padding: 28px 30px; }
+.inv-header-right {
+  width: 180px; background: rgba(255,255,255,0.08);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.inv-company-name { font-size: 22px; font-weight: 800; color: #f59e0b; letter-spacing: -0.5px; }
+.inv-company-details { font-size: 11px; opacity: 0.8; margin-top: 6px; line-height: 1.7; }
+.inv-type-badge {
+  background: #f59e0b; color: #0f172a;
+  font-size: 14px; font-weight: 800;
+  padding: 8px 18px; border-radius: 6px;
+  letter-spacing: 1px;
+}
+.inv-type-sub { color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 6px; text-align: center; }
+
+.inv-info-bar {
+  background: #f0f4f8; padding: 14px 30px;
+  display: flex; gap: 32px; align-items: center;
+  border-bottom: 3px solid #1e3a5f;
+}
+.inv-info-item { display: flex; flex-direction: column; }
+.inv-info-label { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.8px; }
+.inv-info-value { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+
+.inv-parties { display: flex; padding: 20px 30px; gap: 20px; }
+.inv-party-box {
+  flex: 1; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;
+}
+.inv-party-head {
+  background: #0f172a; color: white;
+  padding: 7px 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+}
+.inv-party-body { padding: 14px; }
+.inv-party-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+.inv-party-detail { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.6; }
+.inv-gstin { font-size: 11px; font-weight: 600; color: #1e40af; margin-top: 6px; }
+
+.inv-items-section { padding: 0 30px 20px; }
+.inv-items-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.inv-items-table thead tr { background: #0f172a; }
+.inv-items-table thead th { color: white; padding: 10px 10px; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+.inv-items-table thead th:not(:first-child) { border-left: 1px solid rgba(255,255,255,0.1); }
+.inv-items-table tbody td { padding: 10px 10px; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+.inv-items-table tbody tr:nth-child(even) td { background: #fafbff; }
+.inv-items-table tfoot td { border-top: 2px solid #e2e8f0; }
+
+.inv-footer-section { display: flex; padding: 0 30px 20px; gap: 20px; }
+.inv-words-box {
+  flex: 1; background: #fffbeb; border: 1px solid #fde68a;
+  border-radius: 8px; padding: 14px;
+}
+.inv-words-label { font-size: 9px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.8px; }
+.inv-words-text { font-size: 12px; font-weight: 600; color: #78350f; margin-top: 5px; line-height: 1.5; }
+.inv-totals-box { width: 280px; }
+.inv-total-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+.inv-total-row.grand-total { border-top: 2px solid #0f172a; border-bottom: none; padding-top: 10px; font-size: 15px; font-weight: 800; color: #0f172a; }
+.inv-total-label { color: #64748b; }
+.inv-total-val { font-weight: 600; }
+
+.inv-sign-section {
+  display: flex; justify-content: space-between; padding: 0 30px;
+  border-top: 1px solid #e2e8f0; padding-top: 20px; margin: 0 0 20px;
+}
+.inv-sign-box { text-align: center; }
+.inv-sign-line { border-top: 1px solid #0f172a; width: 160px; margin-bottom: 6px; }
+.inv-sign-label { font-size: 10px; color: #64748b; font-weight: 600; }
+
+.inv-footer-bar {
+  background: #0f172a; color: rgba(255,255,255,0.7); 
+  padding: 10px 30px; font-size: 10px; text-align: center;
+}
+
+/* ===== UPLOAD SECTION ===== */
+.upload-zone {
+  border: 2.5px dashed var(--border); border-radius: var(--radius);
+  padding: 40px 20px; text-align: center; cursor: pointer;
+  transition: all .2s; background: var(--bg);
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: #eff6ff; }
+.upload-zone i { font-size: 36px; color: var(--text3); margin-bottom: 12px; }
+.upload-zone p { color: var(--text2); font-size: 14px; }
+.upload-zone small { color: var(--text3); font-size: 12px; }
+.upload-zone input[type="file"] { display: none; }
+
+.preview-table-wrap { max-height: 300px; overflow-y: auto; margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.upload-info { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm); margin-top: 10px; font-size: 13px; color: #166534; }
+
+/* ===== ITC SETOFF FORM ===== */
+.setoff-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); border-radius: var(--radius); overflow: hidden; }
+.setoff-header { background: var(--primary); color: white; padding: 10px 14px; font-size: 12px; font-weight: 700; text-align: center; }
+.setoff-row { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.setoff-cell { background: white; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.setoff-cell.label { background: var(--bg2); font-size: 12px; font-weight: 600; color: var(--text); display: flex; align-items: center; }
+.setoff-cell input { width: 100%; padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 4px; font-size: 13px; font-family: inherit; text-align: right; }
+.setoff-cell input:focus { outline: none; border-color: var(--accent); }
+.setoff-cell.result { background: #f0fdf4; font-size: 13px; font-weight: 700; color: #166534; display: flex; align-items: center; justify-content: flex-end; }
+.setoff-cell.payable { background: #fef2f2; color: #991b1b; }
+
+/* ===== REPORTS ===== */
+.report-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.report-stat { background: white; border-radius: var(--radius-sm); padding: 16px; border: 1px solid var(--border); text-align: right; }
+.report-stat .rs-label { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; margin-bottom: 4px; }
+.report-stat .rs-value { font-size: 18px; font-weight: 800; color: var(--primary); }
+.report-stat .rs-sub { font-size: 11px; color: var(--text3); }
+.rs-accent .rs-value { color: var(--accent); }
+.rs-green .rs-value { color: var(--accent2); }
+.rs-red .rs-value { color: var(--danger); }
+.rs-gold .rs-value { color: var(--gold); }
+
+/* ===== TOAST ===== */
+.toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: #1e293b; color: white; padding: 12px 18px;
+  border-radius: var(--radius-sm); font-size: 13px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  animation: slideUp .3s ease;
+  min-width: 240px; max-width: 360px;
+}
+.toast.success { background: #15803d; }
+.toast.error { background: #991b1b; }
+.toast.warning { background: #92400e; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ===== LOADER ===== */
+.loader-overlay {
+  position: fixed; inset: 0; background: rgba(255,255,255,0.7);
+  z-index: 9000; display: none; align-items: center; justify-content: center;
+}
+.loader-overlay.active { display: flex; }
+.spinner { width: 40px; height: 40px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  .sidebar, .topbar, .no-print { display: none !important; }
+  .main-content { margin-left: 0; }
+  .invoice-preview-wrap { box-shadow: none; }
+}
+
+/* ===== MISC ===== */
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.font-mono { font-family: 'Courier New', monospace; font-size: 12px; }
+.color-green { color: var(--accent2); }
+.color-red { color: var(--danger); }
+.color-blue { color: var(--accent); }
+.color-gold { color: var(--gold); }
+.fw-700 { font-weight: 700; }
+.mt-4 { margin-top: 4px; }
+.mb-16 { margin-bottom: 16px; }
+.flex { display: flex; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.w-full { width: 100%; }
+.hidden { display: none !important; }
+hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.required::after { content: ' *'; color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOADER ===== -->
+<div class="loader-overlay" id="loaderOverlay">
+  <div class="spinner"></div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="auth-wrapper" id="loginPage">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+      <h1>GST Invoice Pro</h1>
+      <p>Professional GST Management System v3.0</p>
+    </div>
+    <form class="auth-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-auth"><i class="fas fa-sign-in-alt"></i> &nbsp;Sign In</button>
+    </form>
+    <div class="auth-hint">
+      <strong>Product of:</strong>  MS ASSOCAITES <br>
+      <small>Configure Google Sheets URL in Settings after first login.</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app-wrapper hidden" id="appWrapper">
+  
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div>
+          <span>GST Invoice Pro</span>
+          <small>v3.0 Professional</small>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div class="user-info">
+        <div class="name" id="userDisplayName">Admin</div>
+        <div class="role" id="userDisplayRole">Administrator</div>
+      </div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+      
+      <div class="nav-group-label">Invoicing</div>
+      <div class="nav-item" data-page="invoices"><i class="fas fa-file-invoice"></i> Invoices</div>
+      <div class="nav-item" data-page="customers"><i class="fas fa-users"></i> Customers</div>
+      <div class="nav-item" data-page="products"><i class="fas fa-box"></i> Products/Services</div>
+
+      <div class="nav-group-label">GST Clients</div>
+      <div class="nav-item" data-page="gstClients"><i class="fas fa-building"></i> GST Clients</div>
+      <div class="nav-item" data-page="returnStatus"><i class="fas fa-calendar-check"></i> Return Status</div>
+
+      <div class="nav-group-label">GST Data Upload</div>
+      <div class="nav-item" data-page="salesUpload"><i class="fas fa-arrow-up"></i> Sales Upload</div>
+      <div class="nav-item" data-page="purchaseUpload"><i class="fas fa-arrow-down"></i> Purchase Upload</div>
+      <div class="nav-item" data-page="creditLedger"><i class="fas fa-credit-card"></i> Credit Ledger</div>
+      <div class="nav-item" data-page="cashLedger"><i class="fas fa-wallet"></i> Cash Ledger</div>
+      <div class="nav-item" data-page="itcSetoff"><i class="fas fa-exchange-alt"></i> ITC Set-off</div>
+
+      <div class="nav-group-label accounts-group-label">Accounts</div>
+      <div class="nav-item" data-page="receipts"><i class="fas fa-hand-holding-usd"></i> Receipts</div>
+      <div class="nav-item" data-page="payments"><i class="fas fa-money-check-alt"></i> Payments</div>
+      <div class="nav-item" data-page="expenses"><i class="fas fa-receipt"></i> Expenses</div>
+
+      <div class="nav-group-label">Analytics</div>
+      <div class="nav-item" data-page="reports"><i class="fas fa-chart-bar"></i> Reports</div>
+
+      <div class="nav-group-label">System</div>
+      <div class="nav-item" data-page="settings"><i class="fas fa-cog"></i> Settings</div>
+      <div class="nav-item admin-only" data-page="users"><i class="fas fa-user-shield"></i> User Mgt <span class="nav-badge">Admin</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-subtitle" id="pageSubtitle">Welcome back</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="syncFromSheets()"><i class="fas fa-sync-alt"></i> Sync</button>
+        <button class="btn btn-primary btn-sm" id="topbarActionBtn" onclick="showPage('invoices')"><i class="fas fa-plus"></i> New Invoice</button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" id="dashboardStats">
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-file-invoice"></i></div><div><div class="stat-value" id="stat-invoices">0</div><div class="stat-label">Total Invoices</div></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div><div><div class="stat-value" id="stat-revenue">₹0</div><div class="stat-label">Total Revenue</div></div></div>
+        <div class="stat-card"><div class="stat-icon gold"><i class="fas fa-clock"></i></div><div><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending Returns</div></div></div>
+        <div class="stat-card"><div class="stat-icon teal"><i class="fas fa-building"></i></div><div><div class="stat-value" id="stat-clients">0</div><div class="stat-label">GST Clients</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-credit-card"></i></div><div><div class="stat-value" id="stat-itc">₹0</div><div class="stat-label">ITC Available</div></div></div>
+        <div class="stat-card"><div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div><div><div class="stat-value" id="stat-payable">₹0</div><div class="stat-label">GST Payable</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Invoices</span><button class="btn btn-primary btn-sm" onclick="showPage('invoices')">View All</button></div>
+          <div class="card-body" id="recentInvoices"><div class="empty-state"><i class="fas fa-file-invoice"></i><p>No invoices yet</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Return Status Overview</span><button class="btn btn-primary btn-sm" onclick="showPage('returnStatus')">View All</button></div>
+          <div class="card-body" id="returnStatusOverview"><div class="empty-state"><i class="fas fa-calendar"></i><p>No return data</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INVOICES PAGE ===== -->
+    <div class="page" id="page-invoices">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Invoice Management</span>
+          <button class="btn btn-primary" onclick="openInvoiceModal()"><i class="fas fa-plus"></i> New Invoice</button>
+        </div>
+        <div class="card-body">
+          <div class="filters-bar">
+            <input type="text" class="form-control filter-input" id="invoiceSearch" placeholder="Search invoice/customer..." oninput="filterInvoices()">
+            <select class="form-control" style="width:130px" id="invoiceTypeFilter" onchange="filterInvoices()">
+              <option value="">All Types</option>
+              <option>B2B</option><option>B2CS</option><option>B2CL</option><option>Export</option>
+            </select>
+            <select class="form-control" style="width:130px" id="invoiceStatusFilter" onchange="filterInvoices()">
+              <option value="">All Status</option>
+              <option>Paid</option><option>Unpaid</option><option>Partial</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportInvoicesToExcel()"><i class="fas fa-file-excel"></i> Export</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>#</th><th>Invoice No</th><th>Date</th><th>Customer</th><th>Type</th><th class="text-right">Taxable</th><th class="text-right">GST</th><th class="text-right">Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="invoicesTableBody"><tr><td colspan="10" class="text-center" style="padding:40px;color:var(--text3)">No invoices found</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GST CLIENTS PAGE ===== -->
+    <div class="page" id="page-gstClients">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">GST Client Master</span>
+          <button class="btn btn-primary" onclick="openGstClientModal()"><i class="fas fa-plus"></i> Add Client</button>
+        </div>
+        <div class="card-body">
+          <div class="filters-bar">
+            <input type="text" class="form-control filter-input" id="clientSearch" placeholder="Search client/GSTIN..." oninput="filterGstClients()">
+            <select class="form-control" style="width:130px" id="clientStatusFilter" onchange="filterGstClients()">
+              <option value="">All Status</option><option>Active</option><option>Inactive</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>#</th><th>Client Name</th><th>GSTIN</th><th>Mobile</th><th>Filing Freq.</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="gstClientsBody"><tr><td colspan="7" class="text-center" style="padding:40px;color:var(--text3)">No clients added</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RETURN STATUS PAGE ===== -->
+    <div class="page" id="page-returnStatus">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">GST Return Tracking</span>
+          <button class="btn btn-primary" onclick="openReturnStatusModal()"><i class="fas fa-plus"></i> Update Status</button>
+        </div>
+        <div class="card-body">
+          <div class="filters-bar">
+            <select class="form-control" style="width:180px" id="rsClientFilter" onchange="filterReturnStatus()">
+              <option value="">All Clients</option>
+            </select>
+            <select class="form-control" style="width:120px" id="rsMonthFilter" onchange="filterReturnStatus()">
+              <option value="">All Months</option>
+              <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+              <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+              <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+            <select class="form-control" style="width:100px" id="rsYearFilter" onchange="filterReturnStatus()">
+              <option value="">All Years</option>
+              <option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th><th>GSTIN</th><th>Period</th>
+                  <th>GSTR-1 Due</th><th>GSTR-1 Filed</th><th>GSTR-1</th>
+                  <th>GSTR-3B Due</th><th>GSTR-3B Filed</th><th>GSTR-3B</th>
+                  <th>Late Fee</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="returnStatusBody"><tr><td colspan="11" class="text-center" style="padding:40px;color:var(--text3)">No return data</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SALES UPLOAD PAGE ===== -->
+    <div class="page" id="page-salesUpload">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Sales Data Upload & Management</span></div>
+        <div class="card-body">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'salesUploadTab')">Upload Excel/CSV</button>
+            <button class="tab-btn" onclick="switchTab(this,'salesManualTab')">Manual Entry</button>
+            <button class="tab-btn" onclick="switchTab(this,'salesViewTab')">View Data</button>
+          </div>
+          
+          <div class="tab-content active" id="salesUploadTab">
+            <div class="form-grid mb-16" style="margin-bottom:16px">
+              <div class="form-group">
+                <label>Select Client</label>
+                <select class="form-control" id="salesUploadClient" onchange="updateSalesClientName()">
+                  <option value="">-- Select Client --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Client GSTIN</label>
+                <input type="text" class="form-control" id="salesUploadGstin" placeholder="Auto-filled" readonly>
+              </div>
+            </div>
+            <div class="upload-zone" id="salesUploadZone" onclick="document.getElementById('salesFileInput').click()" ondrop="handleSalesDrop(event)" ondragover="event.preventDefault()">
+              <input type="file" id="salesFileInput" accept=".xlsx,.xls,.csv" onchange="processSalesFile(event)">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Drop Excel/CSV file here or click to browse</p>
+              <small>Supports Tally format (Particulars, Voucher No., GSTIN/UIN, GST Sales, CGST, SGST, IGST, RATE) &amp; standard format (Date, Invoice No, Party Name, Taxable Value, etc.)</small>
+            </div>
+            <div id="salesUploadPreview"></div>
+            <div id="salesUploadActions" class="hidden" style="margin-top:16px">
+              <button class="btn btn-success" onclick="uploadSalesData()"><i class="fas fa-upload"></i> Upload to Google Sheets</button>
+              <button class="btn btn-outline" onclick="clearSalesUpload()"><i class="fas fa-times"></i> Clear</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="salesManualTab">
+            <div id="salesManualForm">
+              <div class="form-grid" style="margin-bottom:16px">
+                <div class="form-group">
+                  <label>Client</label>
+                  <select class="form-control" id="salesManualClient" onchange="updateSalesManualGstin()">
+                    <option value="">-- Select --</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Date</label><input type="date" class="form-control" id="salesManualDate"></div>
+                <div class="form-group"><label>Invoice No</label><input type="text" class="form-control" id="salesManualInvNo"></div>
+                <div class="form-group">
+                  <label>Invoice Type</label>
+                  <select class="form-control" id="salesManualType"><option>B2B</option><option>B2CS</option><option>B2CL</option><option>Export</option></select>
+                </div>
+                <div class="form-group"><label>Party Name</label><input type="text" class="form-control" id="salesManualParty"></div>
+                <div class="form-group"><label>Party GSTIN</label><input type="text" class="form-control" id="salesManualPartyGstin"></div>
+                <div class="form-group"><label>HSN/SAC</label><input type="text" class="form-control" id="salesManualHsn"></div>
+                <div class="form-group"><label>Taxable Value (₹)</label><input type="number" class="form-control" id="salesManualTaxable" oninput="calcSalesTax()"></div>
+                <div class="form-group"><label>CGST %</label><input type="number" class="form-control" id="salesManualCgstRate" oninput="calcSalesTax()" value="9"></div>
+                <div class="form-group"><label>CGST (₹)</label><input type="number" class="form-control" id="salesManualCgst" readonly></div>
+                <div class="form-group"><label>SGST %</label><input type="number" class="form-control" id="salesManualSgstRate" oninput="calcSalesTax()" value="9"></div>
+                <div class="form-group"><label>SGST (₹)</label><input type="number" class="form-control" id="salesManualSgst" readonly></div>
+                <div class="form-group"><label>IGST %</label><input type="number" class="form-control" id="salesManualIgstRate" oninput="calcSalesTax()" value="0"></div>
+                <div class="form-group"><label>IGST (₹)</label><input type="number" class="form-control" id="salesManualIgst" readonly></div>
+              </div>
+              <button class="btn btn-success" onclick="saveSalesManual()"><i class="fas fa-save"></i> Save Entry</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="salesViewTab">
+            <div class="filters-bar">
+              <select class="form-control" style="width:180px" id="salesViewClient" onchange="loadSalesView()"><option value="">All Clients</option></select>
+              <select class="form-control" style="width:120px" id="salesViewMonth" onchange="loadSalesView()">
+                <option value="">All Months</option>
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <select class="form-control" style="width:100px" id="salesViewYear" onchange="loadSalesView()">
+                <option value="">All Years</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportSalesExcel()"><i class="fas fa-file-excel"></i> Export</button>
+            </div>
+            <div id="salesViewSummary" style="margin-bottom:12px"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Date</th><th>Invoice No</th><th>Type</th><th>Party</th><th>GSTIN</th><th>HSN</th><th class="text-right">Taxable</th><th class="text-right">CGST</th><th class="text-right">SGST</th><th class="text-right">IGST</th><th class="text-right">Total</th><th>Actions</th></tr></thead>
+                <tbody id="salesViewBody"><tr><td colspan="12" class="text-center" style="padding:40px;color:var(--text3)">Select client to view data</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PURCHASE UPLOAD PAGE ===== -->
+    <div class="page" id="page-purchaseUpload">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Purchase Data Upload & Management</span></div>
+        <div class="card-body">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'purchUploadTab')">Upload Excel/CSV</button>
+            <button class="tab-btn" onclick="switchTab(this,'purchManualTab')">Manual Entry</button>
+            <button class="tab-btn" onclick="switchTab(this,'purchViewTab')">View Data</button>
+          </div>
+          
+          <div class="tab-content active" id="purchUploadTab">
+            <div class="form-grid mb-16" style="margin-bottom:16px">
+              <div class="form-group">
+                <label>Select Client</label>
+                <select class="form-control" id="purchUploadClient" onchange="updatePurchClientName()"><option value="">-- Select Client --</option></select>
+              </div>
+              <div class="form-group"><label>Client GSTIN</label><input type="text" class="form-control" id="purchUploadGstin" placeholder="Auto-filled" readonly></div>
+            </div>
+            <div class="upload-zone" id="purchUploadZone" onclick="document.getElementById('purchFileInput').click()">
+              <input type="file" id="purchFileInput" accept=".xlsx,.xls,.csv" onchange="processPurchFile(event)">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Drop Excel/CSV file here or click to browse</p>
+              <small>Columns: Date, Invoice No, Supplier Name, Supplier GSTIN, HSN, Taxable Value, CGST Rate, CGST ITC, SGST Rate, SGST ITC, IGST Rate, IGST ITC, ITC Eligible</small>
+            </div>
+            <div id="purchUploadPreview"></div>
+            <div id="purchUploadActions" class="hidden" style="margin-top:16px">
+              <button class="btn btn-success" onclick="uploadPurchData()"><i class="fas fa-upload"></i> Upload to Google Sheets</button>
+              <button class="btn btn-outline" onclick="clearPurchUpload()"><i class="fas fa-times"></i> Clear</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="purchManualTab">
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group"><label>Client</label><select class="form-control" id="purchManualClient"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Date</label><input type="date" class="form-control" id="purchManualDate"></div>
+              <div class="form-group"><label>Invoice No</label><input type="text" class="form-control" id="purchManualInvNo"></div>
+              <div class="form-group"><label>Supplier Name</label><input type="text" class="form-control" id="purchManualSupplier"></div>
+              <div class="form-group"><label>Supplier GSTIN</label><input type="text" class="form-control" id="purchManualSupGstin"></div>
+              <div class="form-group"><label>HSN/SAC</label><input type="text" class="form-control" id="purchManualHsn"></div>
+              <div class="form-group"><label>Taxable Value (₹)</label><input type="number" class="form-control" id="purchManualTaxable" oninput="calcPurchTax()"></div>
+              <div class="form-group"><label>CGST % ITC</label><input type="number" class="form-control" id="purchManualCgstRate" oninput="calcPurchTax()" value="9"></div>
+              <div class="form-group"><label>CGST ITC (₹)</label><input type="number" class="form-control" id="purchManualCgst" readonly></div>
+              <div class="form-group"><label>SGST % ITC</label><input type="number" class="form-control" id="purchManualSgstRate" oninput="calcPurchTax()" value="9"></div>
+              <div class="form-group"><label>SGST ITC (₹)</label><input type="number" class="form-control" id="purchManualSgst" readonly></div>
+              <div class="form-group"><label>IGST % ITC</label><input type="number" class="form-control" id="purchManualIgstRate" oninput="calcPurchTax()" value="0"></div>
+              <div class="form-group"><label>IGST ITC (₹)</label><input type="number" class="form-control" id="purchManualIgst" readonly></div>
+              <div class="form-group"><label>ITC Eligible?</label><select class="form-control" id="purchManualEligible"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+            </div>
+            <button class="btn btn-success" onclick="savePurchManual()"><i class="fas fa-save"></i> Save Entry</button>
+          </div>
+          
+          <div class="tab-content" id="purchViewTab">
+            <div class="filters-bar">
+              <select class="form-control" style="width:180px" id="purchViewClient" onchange="loadPurchView()"><option value="">All Clients</option></select>
+              <select class="form-control" style="width:120px" id="purchViewMonth" onchange="loadPurchView()">
+                <option value="">All Months</option>
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <select class="form-control" style="width:100px" id="purchViewYear" onchange="loadPurchView()">
+                <option value="">All Years</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportPurchExcel()"><i class="fas fa-file-excel"></i> Export</button>
+            </div>
+            <div id="purchViewSummary" style="margin-bottom:12px"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Date</th><th>Invoice No</th><th>Supplier</th><th>GSTIN</th><th>HSN</th><th class="text-right">Taxable</th><th class="text-right">CGST ITC</th><th class="text-right">SGST ITC</th><th class="text-right">IGST ITC</th><th class="text-right">Total ITC</th><th>Eligible</th><th>Actions</th></tr></thead>
+                <tbody id="purchViewBody"><tr><td colspan="12" class="text-center" style="padding:40px;color:var(--text3)">Select client to view data</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CREDIT LEDGER PAGE ===== -->
+    <div class="page" id="page-creditLedger">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Electronic Credit Ledger</span></div>
+        <div class="card-body">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'clUploadTab')">Upload CSV/Excel</button>
+            <button class="tab-btn" onclick="switchTab(this,'clManualTab')">Manual Entry</button>
+            <button class="tab-btn" onclick="switchTab(this,'clViewTab')">View Ledger</button>
+          </div>
+          
+          <div class="tab-content active" id="clUploadTab">
+            <div class="form-grid mb-16" style="margin-bottom:16px">
+              <div class="form-group"><label>Select Client</label><select class="form-control" id="clUploadClient" onchange="updateClGstin()"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Client GSTIN</label><input type="text" class="form-control" id="clUploadGstin" readonly></div>
+            </div>
+            <div class="upload-zone" onclick="document.getElementById('clFileInput').click()">
+              <input type="file" id="clFileInput" accept=".xlsx,.xls,.csv" onchange="processClFile(event)">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Upload Electronic Credit Ledger (from GSTN Portal)</p>
+              <small>Columns: Date, Description, IGST Credit, CGST Credit, SGST Credit, CESS Credit, IGST Debit, CGST Debit, SGST Debit, CESS Debit, Balance IGST, Balance CGST, Balance SGST, Balance CESS, Transaction Type, Reference</small>
+            </div>
+            <div id="clUploadPreview"></div>
+            <div id="clUploadActions" class="hidden" style="margin-top:16px">
+              <button class="btn btn-primary" onclick="uploadCreditLedger()"><i class="fas fa-upload"></i> Upload to Sheets</button>
+              <button class="btn btn-outline" onclick="clearClUpload()"><i class="fas fa-times"></i> Clear</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="clManualTab">
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group"><label>Client</label><select class="form-control" id="clManualClient"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Date</label><input type="date" class="form-control" id="clManualDate"></div>
+              <div class="form-group"><label>Description</label><input type="text" class="form-control" id="clManualDesc" placeholder="e.g. ITC from GSTR-2B"></div>
+              <div class="form-group"><label>Transaction Type</label><select class="form-control" id="clManualType"><option>Credit</option><option>Debit</option></select></div>
+              <div class="form-group"><label>IGST Credit (₹)</label><input type="number" class="form-control" id="clManualIgstCr" value="0"></div>
+              <div class="form-group"><label>CGST Credit (₹)</label><input type="number" class="form-control" id="clManualCgstCr" value="0"></div>
+              <div class="form-group"><label>SGST Credit (₹)</label><input type="number" class="form-control" id="clManualSgstCr" value="0"></div>
+              <div class="form-group"><label>IGST Debit (₹)</label><input type="number" class="form-control" id="clManualIgstDr" value="0"></div>
+              <div class="form-group"><label>CGST Debit (₹)</label><input type="number" class="form-control" id="clManualCgstDr" value="0"></div>
+              <div class="form-group"><label>SGST Debit (₹)</label><input type="number" class="form-control" id="clManualSgstDr" value="0"></div>
+              <div class="form-group"><label>Balance IGST (₹)</label><input type="number" class="form-control" id="clManualBalIgst" value="0"></div>
+              <div class="form-group"><label>Balance CGST (₹)</label><input type="number" class="form-control" id="clManualBalCgst" value="0"></div>
+              <div class="form-group"><label>Balance SGST (₹)</label><input type="number" class="form-control" id="clManualBalSgst" value="0"></div>
+              <div class="form-group"><label>Reference</label><input type="text" class="form-control" id="clManualRef"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveClManual()"><i class="fas fa-save"></i> Save Entry</button>
+          </div>
+          
+          <div class="tab-content" id="clViewTab">
+            <div class="filters-bar">
+              <select class="form-control" style="width:200px" id="clViewClient" onchange="loadClView()"><option value="">All Clients</option></select>
+              <select class="form-control" style="width:120px" id="clViewMonth" onchange="loadClView()">
+                <option value="">All Months</option>
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <select class="form-control" style="width:100px" id="clViewYear" onchange="loadClView()">
+                <option value="">All Years</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportClExcel()"><i class="fas fa-file-excel"></i> Export</button>
+            </div>
+            <div id="clBalanceSummary" style="margin-bottom:12px"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Date</th><th>Description</th><th>Type</th><th class="text-right">IGST Cr</th><th class="text-right">CGST Cr</th><th class="text-right">SGST Cr</th><th class="text-right">IGST Dr</th><th class="text-right">CGST Dr</th><th class="text-right">SGST Dr</th><th class="text-right">Bal IGST</th><th class="text-right">Bal CGST</th><th class="text-right">Bal SGST</th><th>Actions</th></tr></thead>
+                <tbody id="clViewBody"><tr><td colspan="13" class="text-center" style="padding:40px;color:var(--text3)">Select client to view</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CASH LEDGER PAGE ===== -->
+    <div class="page" id="page-cashLedger">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Cash Ledger</span></div>
+        <div class="card-body">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'cashUploadTab')">Upload CSV/Excel</button>
+            <button class="tab-btn" onclick="switchTab(this,'cashManualTab')">Manual Entry</button>
+            <button class="tab-btn" onclick="switchTab(this,'cashViewTab')">View Ledger</button>
+          </div>
+          
+          <div class="tab-content active" id="cashUploadTab">
+            <div class="form-grid mb-16" style="margin-bottom:16px">
+              <div class="form-group"><label>Select Client</label><select class="form-control" id="cashUploadClient" onchange="updateCashGstin()"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Client GSTIN</label><input type="text" class="form-control" id="cashUploadGstin" readonly></div>
+            </div>
+            <div class="upload-zone" onclick="document.getElementById('cashFileInput').click()">
+              <input type="file" id="cashFileInput" accept=".xlsx,.xls,.csv" onchange="processCashFile(event)">
+              <i class="fas fa-wallet"></i>
+              <p>Upload Cash Ledger (from GSTN Portal)</p>
+              <small>Columns: Date, Description, IGST Credit, CGST Credit, SGST Credit, CESS Credit, IGST Debit, CGST Debit, SGST Debit, CESS Debit, Balance IGST, Balance CGST, Balance SGST, Balance CESS, CIN/Reference, Bank</small>
+            </div>
+            <div id="cashUploadPreview"></div>
+            <div id="cashUploadActions" class="hidden" style="margin-top:16px">
+              <button class="btn btn-warning" onclick="uploadCashLedger()"><i class="fas fa-upload"></i> Upload to Sheets</button>
+              <button class="btn btn-outline" onclick="clearCashUpload()"><i class="fas fa-times"></i> Clear</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="cashManualTab">
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group"><label>Client</label><select class="form-control" id="cashManualClient"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Date</label><input type="date" class="form-control" id="cashManualDate"></div>
+              <div class="form-group"><label>Description</label><input type="text" class="form-control" id="cashManualDesc" placeholder="e.g. Tax Payment via Challan"></div>
+              <div class="form-group"><label>CIN/Reference</label><input type="text" class="form-control" id="cashManualCin"></div>
+              <div class="form-group"><label>Bank</label><input type="text" class="form-control" id="cashManualBank"></div>
+              <div class="form-group"><label>IGST Credit (₹)</label><input type="number" class="form-control" id="cashManualIgstCr" value="0"></div>
+              <div class="form-group"><label>CGST Credit (₹)</label><input type="number" class="form-control" id="cashManualCgstCr" value="0"></div>
+              <div class="form-group"><label>SGST Credit (₹)</label><input type="number" class="form-control" id="cashManualSgstCr" value="0"></div>
+              <div class="form-group"><label>IGST Debit (₹)</label><input type="number" class="form-control" id="cashManualIgstDr" value="0"></div>
+              <div class="form-group"><label>CGST Debit (₹)</label><input type="number" class="form-control" id="cashManualCgstDr" value="0"></div>
+              <div class="form-group"><label>SGST Debit (₹)</label><input type="number" class="form-control" id="cashManualSgstDr" value="0"></div>
+              <div class="form-group"><label>Balance IGST (₹)</label><input type="number" class="form-control" id="cashManualBalIgst" value="0"></div>
+              <div class="form-group"><label>Balance CGST (₹)</label><input type="number" class="form-control" id="cashManualBalCgst" value="0"></div>
+              <div class="form-group"><label>Balance SGST (₹)</label><input type="number" class="form-control" id="cashManualBalSgst" value="0"></div>
+            </div>
+            <button class="btn btn-warning" onclick="saveCashManual()"><i class="fas fa-save"></i> Save Entry</button>
+          </div>
+          
+          <div class="tab-content" id="cashViewTab">
+            <div class="filters-bar">
+              <select class="form-control" style="width:200px" id="cashViewClient" onchange="loadCashView()"><option value="">All Clients</option></select>
+              <select class="form-control" style="width:120px" id="cashViewMonth" onchange="loadCashView()">
+                <option value="">All Months</option>
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <select class="form-control" style="width:100px" id="cashViewYear" onchange="loadCashView()">
+                <option value="">All Years</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+              </select>
+            </div>
+            <div id="cashBalanceSummary" style="margin-bottom:12px"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Date</th><th>Description</th><th class="text-right">IGST Cr</th><th class="text-right">CGST Cr</th><th class="text-right">SGST Cr</th><th class="text-right">IGST Dr</th><th class="text-right">CGST Dr</th><th class="text-right">SGST Dr</th><th class="text-right">Bal IGST</th><th class="text-right">Bal CGST</th><th class="text-right">Bal SGST</th><th>CIN</th><th>Actions</th></tr></thead>
+                <tbody id="cashViewBody"><tr><td colspan="13" class="text-center" style="padding:40px;color:var(--text3)">Select client to view</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ITC SETOFF PAGE ===== -->
+    <div class="page" id="page-itcSetoff">
+      <div class="card">
+        <div class="card-header"><span class="card-title">ITC Set-off & Tax Payment Calculation</span></div>
+        <div class="card-body">
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'itcFormTab')">Manual Set-off</button>
+            <button class="tab-btn" onclick="switchTab(this,'itcAutoTab')">Auto from Data</button>
+            <button class="tab-btn" onclick="switchTab(this,'itcHistoryTab')">History</button>
+          </div>
+          
+          <div class="tab-content active" id="itcFormTab">
+            <div class="form-grid" style="margin-bottom:20px">
+              <div class="form-group"><label>Client</label><select class="form-control" id="itcClient" onchange="loadItcBalances()"><option value="">-- Select --</option></select></div>
+              <div class="form-group"><label>Month</label><select class="form-control" id="itcMonth">
+                <option value="01">January</option><option value="02">February</option><option value="03">March</option>
+                <option value="04">April</option><option value="05">May</option><option value="06">June</option>
+                <option value="07">July</option><option value="08">August</option><option value="09">September</option>
+                <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+              </select></div>
+              <div class="form-group"><label>Year</label><select class="form-control" id="itcYear"><option>2024</option><option selected>2025</option><option>2026</option></select></div>
+              <div class="form-group"><label>Remarks</label><input type="text" class="form-control" id="itcRemarks" placeholder="Optional notes"></div>
+            </div>
+            
+            <!-- ITC Setoff Table -->
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;min-width:600px">
+                <thead>
+                  <tr>
+                    <th style="background:#0f172a;color:white;padding:12px 14px;text-align:left;font-size:12px">Particulars</th>
+                    <th style="background:#1e40af;color:white;padding:12px 14px;text-align:right;font-size:12px">IGST (₹)</th>
+                    <th style="background:#1e3a5f;color:white;padding:12px 14px;text-align:right;font-size:12px">CGST (₹)</th>
+                    <th style="background:#1e3a5f;color:white;padding:12px 14px;text-align:right;font-size:12px">SGST (₹)</th>
+                    <th style="background:#374151;color:white;padding:12px 14px;text-align:right;font-size:12px">Total (₹)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="background:#fef9c3">
+                    <td style="padding:10px 14px;font-weight:700;font-size:13px">Output GST Liability</td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="outIgst" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="outCgst" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="outSgst" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:700" id="outTotal">0.00</td>
+                  </tr>
+                  <tr style="background:#f0fdf4">
+                    <td style="padding:10px 14px;font-weight:700;font-size:13px">ITC Available (Credit Ledger)</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:600;color:#166534" id="balIgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:600;color:#166534" id="balCgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:600;color:#166534" id="balSgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:700;color:#166534" id="balTotal">0.00</td>
+                  </tr>
+                  <tr style="background:#eff6ff">
+                    <td style="padding:10px 14px;font-weight:700;font-size:13px">ITC Utilised for Payment</td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="itcIgstUsed" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="itcCgstUsed" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:8px 14px"><input type="number" class="item-input" id="itcSgstUsed" value="0" oninput="recalcSetoff()" style="text-align:right;background:white;border:1.5px solid #e2e8f0;border-radius:4px;padding:6px;width:100%"></td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:700;color:#1e40af" id="itcUsedTotal">0.00</td>
+                  </tr>
+                  <tr style="background:#fef2f2">
+                    <td style="padding:10px 14px;font-weight:800;font-size:14px;color:#991b1b">Net Cash Payable</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:800;color:#991b1b" id="cashIgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:800;color:#991b1b" id="cashCgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:800;color:#991b1b" id="cashSgst">0.00</td>
+                    <td style="padding:10px 14px;text-align:right;font-weight:800;color:#991b1b;font-size:16px" id="cashTotal">0.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:20px;display:flex;gap:12px">
+              <button class="btn btn-success btn-lg" onclick="saveItcSetoff()"><i class="fas fa-save"></i> Save Set-off Entry</button>
+              <button class="btn btn-outline" onclick="clearItcForm()"><i class="fas fa-times"></i> Clear</button>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="itcAutoTab">
+            <div class="form-grid" style="margin-bottom:16px">
+              <div class="form-group"><label>Client</label><select class="form-control" id="itcAutoClient" onchange="autoLoadItcData()"><option value="">-- Select Client --</option></select></div>
+              <div class="form-group"><label>Month</label><select class="form-control" id="itcAutoMonth" onchange="autoLoadItcData()">
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select></div>
+              <div class="form-group"><label>Year</label><select class="form-control" id="itcAutoYear" onchange="autoLoadItcData()"><option>2024</option><option selected>2025</option><option>2026</option></select></div>
+            </div>
+            <div id="autoItcResult"><div class="empty-state"><i class="fas fa-calculator"></i><p>Select client and period to auto-calculate</p></div></div>
+          </div>
+          
+          <div class="tab-content" id="itcHistoryTab">
+            <div class="filters-bar">
+              <select class="form-control" style="width:200px" id="itcHistClient" onchange="loadItcHistory()"><option value="">All Clients</option></select>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Client</th><th>GSTIN</th><th>Period</th><th class="text-right">Out. IGST</th><th class="text-right">Out. CGST</th><th class="text-right">Out. SGST</th><th class="text-right">ITC Used</th><th class="text-right">Cash Paid</th><th class="text-right">Net Payable</th><th>Actions</th></tr></thead>
+                <tbody id="itcHistoryBody"><tr><td colspan="10" class="text-center" style="padding:40px;color:var(--text3)">No records</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <div class="page" id="page-reports">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Reports & Analytics</span></div>
+        <div class="card-body">
+          <div class="filters-bar">
+            <select class="form-control" style="width:200px" id="reportClient" onchange="loadReport()"><option value="">All Clients</option></select>
+            <select class="form-control" style="width:120px" id="reportMonth" onchange="loadReport()">
+              <option value="">All Months</option>
+              <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+              <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+              <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+            <select class="form-control" style="width:100px" id="reportYear" onchange="loadReport()">
+              <option value="">All Years</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="loadReport()"><i class="fas fa-search"></i> Generate</button>
+            <button class="btn btn-outline btn-sm" onclick="exportReportExcel()"><i class="fas fa-file-excel"></i> Export</button>
+          </div>
+
+          <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(this,'reportSalesTab')">Sales Summary</button>
+            <button class="tab-btn" onclick="switchTab(this,'reportPurchTab')">Purchase Summary</button>
+            <button class="tab-btn" onclick="switchTab(this,'reportGstr1Tab')">GSTR-1 Summary</button>
+            <button class="tab-btn" onclick="switchTab(this,'reportGstr3bTab')">GSTR-3B Summary</button>
+            <button class="tab-btn" onclick="switchTab(this,'reportItcTab')">ITC Ledger</button>
+          </div>
+          
+          <div class="tab-content active" id="reportSalesTab">
+            <div id="salesReportSummary" class="report-summary-grid"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Period</th><th class="text-right">No. of Inv.</th><th class="text-right">Taxable</th><th class="text-right">CGST</th><th class="text-right">SGST</th><th class="text-right">IGST</th><th class="text-right">Total GST</th><th class="text-right">Invoice Value</th></tr></thead>
+                <tbody id="salesReportBody"><tr><td colspan="8" class="text-center" style="padding:40px;color:var(--text3)">Click Generate to load report</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="reportPurchTab">
+            <div id="purchReportSummary" class="report-summary-grid"></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Period</th><th class="text-right">No. of Bills</th><th class="text-right">Taxable</th><th class="text-right">CGST ITC</th><th class="text-right">SGST ITC</th><th class="text-right">IGST ITC</th><th class="text-right">Total ITC</th></tr></thead>
+                <tbody id="purchReportBody"><tr><td colspan="7" class="text-center" style="padding:40px;color:var(--text3)">Click Generate to load report</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+          
+          <div class="tab-content" id="reportGstr1Tab">
+            <div id="gstr1ReportContent"><div class="empty-state"><i class="fas fa-file-alt"></i><p>Click Generate to load GSTR-1 summary</p></div></div>
+          </div>
+          
+          <div class="tab-content" id="reportGstr3bTab">
+            <div id="gstr3bReportContent"><div class="empty-state"><i class="fas fa-file-alt"></i><p>Click Generate to load GSTR-3B summary</p></div></div>
+          </div>
+          
+          <div class="tab-content" id="reportItcTab">
+            <div id="itcReportContent"><div class="empty-state"><i class="fas fa-credit-card"></i><p>Click Generate to load ITC report</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RECEIPTS / PAYMENTS / EXPENSES pages (simplified) ===== -->
+    <div class="page" id="page-receipts">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Receipts</span><button class="btn btn-success" onclick="openReceiptModal()"><i class="fas fa-plus"></i> New Receipt</button></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Receipt No</th><th>Date</th><th>Customer</th><th>Invoice No</th><th class="text-right">Amount</th><th>Method</th><th>Actions</th></tr></thead>
+              <tbody id="receiptsBody"><tr><td colspan="7" class="text-center" style="padding:40px;color:var(--text3)">No receipts</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-payments">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Payments</span><button class="btn btn-purple" onclick="openPaymentModal()"><i class="fas fa-plus"></i> New Payment</button></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Payment No</th><th>Date</th><th>Vendor</th><th class="text-right">Amount</th><th>Method</th><th>Actions</th></tr></thead>
+              <tbody id="paymentsBody"><tr><td colspan="6" class="text-center" style="padding:40px;color:var(--text3)">No payments</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-expenses">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Expenses</span><button class="btn btn-warning" onclick="openExpenseModal()"><i class="fas fa-plus"></i> New Expense</button></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Voucher No</th><th>Date</th><th>Category</th><th>Vendor</th><th class="text-right">Amount</th><th class="text-right">GST</th><th class="text-right">Total</th><th>Actions</th></tr></thead>
+              <tbody id="expensesBody"><tr><td colspan="8" class="text-center" style="padding:40px;color:var(--text3)">No expenses</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CUSTOMERS PAGE ===== -->
+    <div class="page" id="page-customers">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Customer Master</span><button class="btn btn-primary" onclick="openCustomerModal()"><i class="fas fa-plus"></i> Add Customer</button></div>
+        <div class="card-body">
+          <div class="filters-bar">
+            <input type="text" class="form-control" id="custSearch" placeholder="Search customer/GSTIN..." oninput="filterCustomers()" style="max-width:300px">
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>GSTIN</th><th>State</th><th>Phone</th><th>Type</th><th>Actions</th></tr></thead>
+              <tbody id="customersBody"><tr><td colspan="7" class="text-center" style="padding:40px;color:var(--text3)">No customers</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PRODUCTS PAGE ===== -->
+    <div class="page" id="page-products">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Products & Services</span><button class="btn btn-primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Add Product</button></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>HSN</th><th>Unit</th><th class="text-right">Rate</th><th>GST %</th><th>Actions</th></tr></thead>
+              <tbody id="productsBody"><tr><td colspan="7" class="text-center" style="padding:40px;color:var(--text3)">No products</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <div class="page" id="page-settings">
+      <div class="card">
+        <div class="card-header"><span class="card-title">System Settings</span></div>
+        <div class="card-body">
+          <div class="setup-banner">
+            <i class="fas fa-link"></i>
+            <div>
+              <strong>Google Sheets Integration</strong>
+              <p style="font-size:13px;opacity:0.9;margin-top:2px">Configure your Google Apps Script Web App URL and Sheet ID to enable cloud storage.</p>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-bottom:20px">
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Google Apps Script Web App URL</label>
+              <input type="url" class="form-control" id="settingsApiUrl" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Google Spreadsheet ID</label>
+              <input type="text" class="form-control" id="settingsSheetId" placeholder="Paste from Sheet URL: .../d/SPREADSHEET_ID/edit">
+            </div>
+          </div>
+          <hr>
+          <h4 style="margin-bottom:16px;font-size:15px">Business Information</h4>
+          <div class="form-grid">
+            <div class="form-group"><label>Business Name</label><input type="text" class="form-control" id="settingsBizName"></div>
+            <div class="form-group"><label>GSTIN</label><input type="text" class="form-control" id="settingsBizGstin" placeholder="15-char GSTIN" maxlength="15"></div>
+            <div class="form-group"><label>State</label><input type="text" class="form-control" id="settingsBizState"></div>
+            <div class="form-group"><label>State Code</label><input type="text" class="form-control" id="settingsBizStateCode" maxlength="2"></div>
+            <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea class="form-control" id="settingsBizAddress" rows="2"></textarea></div>
+            <div class="form-group"><label>Phone</label><input type="text" class="form-control" id="settingsBizPhone"></div>
+            <div class="form-group"><label>Email</label><input type="email" class="form-control" id="settingsBizEmail"></div>
+            <div class="form-group"><label>PAN</label><input type="text" class="form-control" id="settingsBizPan"></div>
+            <div class="form-group"><label>Bank Name</label><input type="text" class="form-control" id="settingsBankName"></div>
+            <div class="form-group"><label>Account No</label><input type="text" class="form-control" id="settingsBankAcc"></div>
+            <div class="form-group"><label>IFSC Code</label><input type="text" class="form-control" id="settingsBankIfsc"></div>
+            <div class="form-group"><label>Invoice Prefix</label><input type="text" class="form-control" id="settingsInvPrefix" placeholder="e.g. INV-"></div>
+            <div class="form-group"><label>Next Invoice No</label><input type="number" class="form-control" id="settingsNextInvNo" min="1"></div>
+            <div class="form-group"><label>Invoice Terms</label><input type="text" class="form-control" id="settingsTerms" placeholder="e.g. 30 days"></div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Settings</button>
+            <button class="btn btn-success" onclick="setupGoogleSheets()"><i class="fas fa-table"></i> Setup/Initialize Google Sheets</button>
+            <button class="btn btn-outline" onclick="testConnection()"><i class="fas fa-plug"></i> Test Connection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USERS PAGE ===== -->
+    <div class="page admin-only" id="page-users">
+      <div class="card">
+        <div class="card-header"><span class="card-title">User Management</span><button class="btn btn-primary" onclick="openUserModal()"><i class="fas fa-plus"></i> Add User</button></div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end main-content -->
+</div><!-- end app-wrapper -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Invoice Modal -->
+<div class="modal-overlay" id="invoiceModal">
+  <div class="modal-box modal-xl">
+    <div class="modal-header">
+      <span class="modal-title" id="invoiceModalTitle">Create New Invoice</span>
+      <button class="modal-close" onclick="closeModal('invoiceModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editInvoiceId">
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group"><label>Invoice Date</label><input type="date" class="form-control" id="invDate"></div>
+        <div class="form-group"><label>Invoice Type</label>
+          <select class="form-control" id="invType">
+            <option>B2B</option><option>B2CS</option><option>B2CL</option><option>Export</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Due Date</label><input type="date" class="form-control" id="invDueDate"></div>
+        <div class="form-group"><label>Terms</label><input type="text" class="form-control" id="invTerms"></div>
+      </div>
+      <hr>
+      <h4 style="margin-bottom:12px;font-size:14px">Bill To</h4>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Customer</label>
+          <select class="form-control" id="invCustomer" onchange="fillCustomerDetails()">
+            <option value="">-- Select or Enter Below --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Customer Name</label><input type="text" class="form-control" id="invCustName"></div>
+        <div class="form-group"><label>GSTIN</label><input type="text" class="form-control" id="invCustGstin" maxlength="15" placeholder="15-char GSTIN" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="form-group"><label>State</label>
+          <select class="form-control" id="invCustState" onchange="setStateCode()">
+            <option value="">-- Select State --</option>
+          </select>
+        </div>
+        <div class="form-group"><label>State Code</label><input type="text" class="form-control" id="invCustStateCode" maxlength="2" readonly></div>
+        <div class="form-group"><label>Phone</label><input type="text" class="form-control" id="invCustPhone"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea class="form-control" id="invCustAddr" rows="2"></textarea></div>
+      </div>
+      <hr>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h4 style="font-size:14px">Line Items</h4>
+        <button class="btn btn-success btn-sm" onclick="addInvoiceItem()"><i class="fas fa-plus"></i> Add Item</button>
+      </div>
+      <div class="items-table-wrap">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:35px">#</th>
+              <th>Description</th>
+              <th style="width:80px">HSN</th>
+              <th style="width:60px">Qty</th>
+              <th style="width:60px">Unit</th>
+              <th style="width:90px">Rate (₹)</th>
+              <th style="width:80px">Disc (%)</th>
+              <th style="width:90px">Taxable</th>
+              <th style="width:70px">GST %</th>
+              <th style="width:90px">GST Amt</th>
+              <th style="width:90px">Total</th>
+              <th style="width:35px"></th>
+            </tr>
+          </thead>
+          <tbody id="invoiceItemsBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px">
+        <label style="font-size:12px;font-weight:600;color:var(--text2)">Notes / Terms</label>
+        <textarea class="form-control" id="invNotes" rows="2" placeholder="Payment terms, bank details, etc."></textarea>
+      </div>
+      <div class="invoice-totals" style="margin-top:16px">
+        <div class="total-row"><span>Subtotal</span><span id="invSubtotal">₹0.00</span></div>
+        <div class="total-row"><span>Discount</span><span id="invDiscount">₹0.00</span></div>
+        <div class="total-row"><span>Taxable Amount</span><span id="invTaxable">₹0.00</span></div>
+        <div class="total-row"><span>CGST</span><span id="invCgst">₹0.00</span></div>
+        <div class="total-row"><span>SGST</span><span id="invSgst">₹0.00</span></div>
+        <div class="total-row"><span>IGST</span><span id="invIgst">₹0.00</span></div>
+        <div class="total-row grand"><span>Grand Total</span><span id="invGrandTotal">₹0.00</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('invoiceModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInvoice()"><i class="fas fa-save"></i> Save & Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice Preview Modal -->
+<div class="modal-overlay" id="invoicePreviewModal">
+  <div class="modal-box modal-xl">
+    <div class="modal-header no-print">
+      <span class="modal-title">Invoice Preview</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-success btn-sm" onclick="exportInvoicePdf()"><i class="fas fa-file-pdf"></i> Export PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+        <button class="modal-close" onclick="closeModal('invoicePreviewModal')"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" style="padding:0;background:#e2e8f0">
+      <div style="padding:20px" id="invoicePreviewContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GST Client Modal -->
+<div class="modal-overlay" id="gstClientModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="gstClientModalTitle">Add GST Client</span>
+      <button class="modal-close" onclick="closeModal('gstClientModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editGstClientId">
+      <div class="form-grid">
+        <div class="form-group"><label class="required">Client Name</label><input type="text" class="form-control" id="gcName"></div>
+        <div class="form-group"><label class="required">GSTIN</label><input type="text" class="form-control" id="gcGstin" maxlength="15" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="form-group"><label>Trade Name</label><input type="text" class="form-control" id="gcTrade"></div>
+        <div class="form-group"><label>Reg. Type</label><select class="form-control" id="gcRegType"><option>Regular</option><option>Composition</option><option>SEZ</option><option>Unregistered</option></select></div>
+        <div class="form-group"><label>State</label><input type="text" class="form-control" id="gcState" value="Tamil Nadu"></div>
+        <div class="form-group"><label>Mobile</label><input type="text" class="form-control" id="gcMobile"></div>
+        <div class="form-group"><label>Email</label><input type="email" class="form-control" id="gcEmail"></div>
+        <div class="form-group"><label>Filing Frequency</label><select class="form-control" id="gcFreq"><option>Monthly</option><option>Quarterly</option></select></div>
+        <div class="form-group"><label>GST Username</label><input type="text" class="form-control" id="gcGstUser"></div>
+        <div class="form-group"><label>GST Password</label><input type="password" class="form-control" id="gcGstPass"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea class="form-control" id="gcAddress" rows="2"></textarea></div>
+        <div class="form-group"><label>Status</label><select class="form-control" id="gcStatus"><option>Active</option><option>Inactive</option></select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Notes</label><input type="text" class="form-control" id="gcNotes"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('gstClientModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGstClient()"><i class="fas fa-save"></i> Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- Return Status Modal -->
+<div class="modal-overlay" id="returnStatusModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <span class="modal-title">Update Return Status</span>
+      <button class="modal-close" onclick="closeModal('returnStatusModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:12px"><label>Client</label><select class="form-control" id="rsClient"><option value="">-- Select --</option></select></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Month</label><select class="form-control" id="rsMonth">
+          <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+          <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+          <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+          <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+        </select></div>
+        <div class="form-group"><label>Year</label><select class="form-control" id="rsYear"><option>2024</option><option selected>2025</option><option>2026</option></select></div>
+      </div>
+      <hr>
+      <div class="form-grid">
+        <div class="form-group"><label>GSTR-1 Due Date</label><input type="date" class="form-control" id="rsGstr1Due"></div>
+        <div class="form-group"><label>GSTR-1 Filed Date</label><input type="date" class="form-control" id="rsGstr1Filed"></div>
+        <div class="form-group"><label>GSTR-1 Status</label><select class="form-control" id="rsGstr1Status"><option>Pending</option><option>Filed</option><option>N/A</option></select></div>
+        <div class="form-group"><label>GSTR-3B Due Date</label><input type="date" class="form-control" id="rsGstr3bDue"></div>
+        <div class="form-group"><label>GSTR-3B Filed Date</label><input type="date" class="form-control" id="rsGstr3bFiled"></div>
+        <div class="form-group"><label>GSTR-3B Status</label><select class="form-control" id="rsGstr3bStatus"><option>Pending</option><option>Filed</option><option>N/A</option></select></div>
+        <div class="form-group"><label>Late Fee (₹)</label><input type="number" class="form-control" id="rsLateFee" value="0"></div>
+        <div class="form-group"><label>Interest (₹)</label><input type="number" class="form-control" id="rsInterest" value="0"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Remarks</label><input type="text" class="form-control" id="rsRemarks"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('returnStatusModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReturnStatus()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Simple Modals for Receipt / Payment / Expense -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title">New Receipt</span><button class="modal-close" onclick="closeModal('receiptModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date</label><input type="date" class="form-control" id="recDate"></div>
+        <div class="form-group"><label>Customer Name</label><input type="text" class="form-control" id="recCust"></div>
+        <div class="form-group"><label>Invoice No (Ref)</label><input type="text" class="form-control" id="recInvNo"></div>
+        <div class="form-group"><label>Amount (₹)</label><input type="number" class="form-control" id="recAmt"></div>
+        <div class="form-group"><label>Payment Method</label><select class="form-control" id="recMethod"><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option></select></div>
+        <div class="form-group"><label>Bank/UPI Ref</label><input type="text" class="form-control" id="recRef"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Notes</label><input type="text" class="form-control" id="recNotes"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">Cancel</button>
+      <button class="btn btn-success" onclick="saveReceipt()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title">New Payment</span><button class="modal-close" onclick="closeModal('paymentModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date</label><input type="date" class="form-control" id="payDate"></div>
+        <div class="form-group"><label>Vendor/Payee</label><input type="text" class="form-control" id="payVendor"></div>
+        <div class="form-group"><label>Amount (₹)</label><input type="number" class="form-control" id="payAmt"></div>
+        <div class="form-group"><label>Payment Method</label><select class="form-control" id="payMethod"><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option></select></div>
+        <div class="form-group"><label>Bank Ref</label><input type="text" class="form-control" id="payRef"></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Notes</label><input type="text" class="form-control" id="payNotes"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn btn-purple" onclick="savePayment()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="expenseModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title">New Expense</span><button class="modal-close" onclick="closeModal('expenseModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date</label><input type="date" class="form-control" id="expDate"></div>
+        <div class="form-group"><label>Category</label><input type="text" class="form-control" id="expCat" placeholder="e.g. Office, Travel"></div>
+        <div class="form-group"><label>Vendor</label><input type="text" class="form-control" id="expVendor"></div>
+        <div class="form-group"><label>Amount (₹)</label><input type="number" class="form-control" id="expAmt" oninput="calcExpGst()"></div>
+        <div class="form-group"><label>GST Rate %</label><input type="number" class="form-control" id="expGstRate" value="18" oninput="calcExpGst()"></div>
+        <div class="form-group"><label>GST Amount (₹)</label><input type="number" class="form-control" id="expGstAmt" readonly></div>
+        <div class="form-group"><label>Total (₹)</label><input type="number" class="form-control" id="expTotal" readonly></div>
+        <div class="form-group"><label>Payment Method</label><select class="form-control" id="expMethod"><option>Cash</option><option>Bank</option><option>UPI</option><option>Cheque</option></select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Description</label><input type="text" class="form-control" id="expDesc"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('expenseModal')">Cancel</button>
+      <button class="btn btn-warning" onclick="saveExpense()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title" id="custModalTitle">Add Customer</span><button class="modal-close" onclick="closeModal('customerModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editCustId">
+      <div class="form-grid">
+        <div class="form-group"><label class="required">Name</label><input type="text" class="form-control" id="custName"></div>
+        <div class="form-group"><label>GSTIN</label><input type="text" class="form-control" id="custGstin" maxlength="15" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="form-group"><label>State</label><select class="form-control" id="custState"><option value="">-- Select --</option></select></div>
+        <div class="form-group"><label>Phone</label><input type="text" class="form-control" id="custPhone"></div>
+        <div class="form-group"><label>Email</label><input type="email" class="form-control" id="custEmail"></div>
+        <div class="form-group"><label>Type</label><select class="form-control" id="custType"><option>B2B</option><option>B2CS</option><option>B2CL</option></select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Address</label><textarea class="form-control" id="custAddr" rows="2"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box modal-sm">
+    <div class="modal-header"><span class="modal-title" id="prodModalTitle">Add Product</span><button class="modal-close" onclick="closeModal('productModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editProdId">
+      <div class="form-grid">
+        <div class="form-group"><label class="required">Name</label><input type="text" class="form-control" id="prodName"></div>
+        <div class="form-group"><label>HSN/SAC Code</label><input type="text" class="form-control" id="prodHsn"></div>
+        <div class="form-group"><label>Unit</label><select class="form-control" id="prodUnit"><option>Nos</option><option>Kgs</option><option>Ltrs</option><option>Mtrs</option><option>Hrs</option><option>Days</option><option>Months</option></select></div>
+        <div class="form-group"><label>Rate (₹)</label><input type="number" class="form-control" id="prodRate"></div>
+        <div class="form-group"><label>GST Rate %</label><select class="form-control" id="prodGst"><option>0</option><option>5</option><option>12</option><option>18</option><option>28</option></select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Description</label><input type="text" class="form-control" id="prodDesc"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('productModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-header"><span class="modal-title" id="userModalTitle">Add User</span><button class="modal-close" onclick="closeModal('userModal')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editUserId">
+      <div class="form-grid">
+        <div class="form-group"><label class="required">Full Name</label><input type="text" class="form-control" id="uName"></div>
+        <div class="form-group"><label class="required">Username</label><input type="text" class="form-control" id="uUsername"></div>
+        <div class="form-group"><label>Password</label><input type="password" class="form-control" id="uPassword" placeholder="Leave blank to keep existing"></div>
+        <div class="form-group">
+          <label>Role</label>
+          <select class="form-control" id="uRole" onchange="onRoleChange()">
+            <option value="Admin">Admin</option>
+            <option value="Staff">Staff</option>
+            <option value="Viewer">Viewer</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" class="form-control" id="uEmail"></div>
+        <div class="form-group"><label>Status</label><select class="form-control" id="uStatus"><option>Active</option><option>Inactive</option></select></div>
+      </div>
+      <!-- Access Permissions Section -->
+      <div id="permissionsSection" style="margin-top:20px;padding:16px;background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <i class="fas fa-shield-alt" style="color:var(--primary);font-size:16px"></i>
+          <strong style="color:var(--primary);font-size:14px">Access Permissions</strong>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+          <span style="font-size:12px;color:var(--text2);align-self:center;margin-right:4px">Quick Presets:</span>
+          <button class="btn btn-outline btn-sm" type="button" onclick="applyPreset('invoiceOnly')">Invoice Only</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="applyPreset('expensePayment')">Expense &amp; Payment</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="applyPreset('receiptOnly')">Receipt Only</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="applyPreset('viewAll')">View All</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="applyPreset('clearAll')">Clear All</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:var(--primary);color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-file-invoice"></i> &nbsp;Invoices</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_invoices_view" class="perm-cb"> View</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_invoices_create" class="perm-cb"> Create</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_invoices_edit" class="perm-cb"> Edit</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_invoices_delete" class="perm-cb"> Delete</label>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:var(--primary);color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-receipt"></i> &nbsp;Expenses</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_expenses_view" class="perm-cb"> View</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_expenses_create" class="perm-cb"> Create</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_expenses_edit" class="perm-cb"> Edit</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_expenses_delete" class="perm-cb"> Delete</label>
+            </div>
+          </div>
+          <div style="border:1px solid #f59e0b;border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:#b45309;color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-hand-holding-usd"></i> &nbsp;Receipts</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_receipts_view" class="perm-cb"> View</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_receipts_create" class="perm-cb"> Create</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_receipts_edit" class="perm-cb"> Edit</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_receipts_delete" class="perm-cb"> Delete</label>
+            </div>
+          </div>
+          <div style="border:1px solid #f59e0b;border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:#b45309;color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-money-check-alt"></i> &nbsp;Payments</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_payments_view" class="perm-cb"> View</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_payments_create" class="perm-cb"> Create</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_payments_edit" class="perm-cb"> Edit</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_payments_delete" class="perm-cb"> Delete</label>
+            </div>
+          </div>
+          <div style="border:1px solid var(--accent2);border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:#059669;color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-database"></i> &nbsp;Masters</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_masters_customers" class="perm-cb"> Customers</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_masters_products" class="perm-cb"> Products</label>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            <div style="background:#475569;color:white;padding:8px 12px;font-size:12px;font-weight:700"><i class="fas fa-cogs"></i> &nbsp;Other</div>
+            <div style="padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_other_reports" class="perm-cb"> Reports</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_other_activitylog" class="perm-cb"> Activity Log</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="perm_other_settings" class="perm-cb"> Settings</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
